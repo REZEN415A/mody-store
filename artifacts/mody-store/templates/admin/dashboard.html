@@ -1,0 +1,98 @@
+{% extends 'admin/base.html' %}
+{% block title %}Dashboard — ModY Admin{% endblock %}
+{% block content %}
+<div class="admin-page-header">
+  <h1>Dashboard</h1>
+  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold"><i class="fas fa-plus"></i> Add Product</a>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-box"></i></div>
+    <div class="stat-info">
+      <span class="stat-val">{{ total_products }}</span>
+      <span class="stat-label">Products</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-users"></i></div>
+    <div class="stat-info">
+      <span class="stat-val">{{ total_users }}</span>
+      <span class="stat-label">Users</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+    <div class="stat-info">
+      <span class="stat-val">{{ total_orders }}</span>
+      <span class="stat-label">Orders</span>
+    </div>
+  </div>
+  <div class="stat-card stat-warn">
+    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="stat-info">
+      <span class="stat-val">{{ out_of_stock }}</span>
+      <span class="stat-label">Out of Stock</span>
+    </div>
+  </div>
+</div>
+
+<div class="admin-two-col">
+  <!-- RECENT ORDERS -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2>Recent Orders</h2>
+      <a href="{{ url_for('admin_orders') }}" class="link-sm">View All</a>
+    </div>
+    {% if recent_orders %}
+    <table class="admin-table">
+      <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.customer.full_name }}</td>
+          <td>EGP {{ order.total_price|int }}</td>
+          <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+          <td>{{ order.created_at.strftime('%b %d') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-msg">No orders yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="admin-col-right">
+    <!-- BEST SELLERS -->
+    {% if bestselling %}
+    <div class="admin-card">
+      <div class="admin-card-header"><h2>Best Selling Products</h2></div>
+      <ul class="best-sell-list">
+        {% for name, qty in bestselling %}
+        <li><span class="best-rank">{{ loop.index }}</span><span class="best-name">{{ name }}</span><span class="best-qty">{{ qty }} sold</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- LOW STOCK -->
+    {% if low_stock %}
+    <div class="admin-card admin-card-warn">
+      <div class="admin-card-header"><h2><i class="fas fa-exclamation-triangle"></i> Low Stock</h2></div>
+      <ul class="low-stock-list">
+        {% for p in low_stock %}
+        <li>
+          <a href="{{ url_for('admin_product_edit', product_id=p.id) }}">{{ p.name }}</a>
+          <span class="stock-badge">{{ p.stock }} left</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

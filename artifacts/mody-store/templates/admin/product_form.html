@@ -1,0 +1,172 @@
+{% extends 'admin/base.html' %}
+{% block title %}{% if product %}Edit Product{% else %}New Product{% endif %} — ModY Admin{% endblock %}
+{% block content %}
+<div class="admin-page-header">
+  <h1>{% if product %}Edit: {{ product.name }}{% else %}New Product{% endif %}</h1>
+  <a href="{{ url_for('admin_products') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<form method="POST"
+      action="{% if product %}{{ url_for('admin_product_edit', product_id=product.id) }}{% else %}{{ url_for('admin_product_new') }}{% endif %}"
+      enctype="multipart/form-data"
+      class="admin-form">
+
+  <div class="form-two-col">
+    <!-- LEFT -->
+    <div class="form-col">
+      <div class="admin-card">
+        <h3 class="card-section-title">Product Information</h3>
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" name="name" value="{{ product.name if product else '' }}" required placeholder="e.g. Classic Black Hoodie">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" rows="5" placeholder="Describe the product...">{{ product.description if product else '' }}</textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Price (EGP) *</label>
+            <input type="number" name="price" step="0.01" value="{{ product.price if product else '' }}" required>
+          </div>
+          <div class="form-group">
+            <label>Old Price (EGP)</label>
+            <input type="number" name="old_price" step="0.01" value="{{ product.old_price if product and product.old_price else '' }}">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Category *</label>
+            <select name="category" required>
+              <option value="">Select Category</option>
+              {% for cat in categories %}
+              <option value="{{ cat }}" {% if product and product.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Stock Quantity</label>
+            <input type="number" name="stock" value="{{ product.stock if product else 0 }}" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sort Order (lower = first)</label>
+          <input type="number" name="sort_order" value="{{ product.sort_order if product else 0 }}" min="0">
+        </div>
+        <div class="form-group">
+          <label>Colors (comma separated)</label>
+          <input type="text" name="colors" value="{{ product.colors|map(attribute='name')|join(', ') if colors else '' }}" placeholder="e.g. Black, White, Red">
+        </div>
+        <div class="form-group">
+          <label>Sizes (comma separated)</label>
+          <input type="text" name="sizes" value="{{ product.sizes|map(attribute='name')|join(', ') if sizes else '' }}" placeholder="e.g. XS, S, M, L, XL, XXL">
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="form-col">
+      <div class="admin-card">
+        <h3 class="card-section-title">Status & Visibility</h3>
+        <div class="checkboxes-grid">
+          <label class="checkbox-label"><input type="checkbox" name="is_visible" {% if not product or product.is_visible %}checked{% endif %}> Visible in Store</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_featured" {% if product and product.status_featured %}checked{% endif %}> Featured Product</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_new" {% if product and product.status_new %}checked{% endif %}> New Arrival</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_bestseller" {% if product and product.status_bestseller %}checked{% endif %}> Best Seller</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_sale" {% if product and product.status_sale %}checked{% endif %}> On Sale</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_coming_soon" {% if product and product.status_coming_soon %}checked{% endif %}> Coming Soon</label>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3 class="card-section-title">Product Images</h3>
+        {% if images %}
+        <div class="existing-images">
+          <p class="hint">Click ⭐ to set main image. Click 🗑 to delete.</p>
+          <div class="image-grid">
+            {% for img in images %}
+            <div class="img-item" id="img-{{ img.id }}">
+              <img src="{{ url_for('static', filename='uploads/' + img.filename) }}" alt="">
+              {% if img.is_main %}<span class="main-badge">Main</span>{% endif %}
+              <div class="img-actions">
+                <button type="button" onclick="setMainImg({{ product.id }}, {{ img.id }})" title="Set as main">⭐</button>
+                <button type="button" onclick="deleteImg({{ product.id }}, {{ img.id }})" title="Delete">🗑</button>
+              </div>
+              {% if img.color %}<span class="img-color-tag">{{ img.color }}</span>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <div class="form-group mt-sm">
+          <label>Upload New Images</label>
+          <input type="file" name="images" accept="image/*" multiple id="image-upload">
+          <p class="hint">Max 16MB each. JPEG, PNG, WebP, GIF supported.</p>
+        </div>
+        <div class="form-group">
+          <label>Image Colors (comma separated, matching count)</label>
+          <input type="text" id="image-colors-input" placeholder="e.g. Black, Black, White" oninput="syncImageColors()">
+          <div id="image-color-hidden"></div>
+        </div>
+        <div id="image-preview" class="image-preview-row"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-submit-bar">
+    <a href="{{ url_for('admin_products') }}" class="btn btn-outline">Cancel</a>
+    <button type="submit" class="btn btn-gold btn-lg">
+      <i class="fas fa-save"></i> {% if product %}Save Changes{% else %}Create Product{% endif %}
+    </button>
+  </div>
+</form>
+
+<script>
+document.getElementById('image-upload').addEventListener('change', function() {
+  const preview = document.getElementById('image-preview');
+  preview.innerHTML = '';
+  Array.from(this.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const d = document.createElement('div');
+      d.className = 'preview-img-wrap';
+      d.innerHTML = `<img src="${e.target.result}"><span>${file.name}</span>`;
+      preview.appendChild(d);
+    };
+    reader.readAsDataURL(file);
+  });
+});
+function syncImageColors() {
+  const val = document.getElementById('image-colors-input').value;
+  const colors = val.split(',').map(s => s.trim());
+  const container = document.getElementById('image-color-hidden');
+  container.innerHTML = '';
+  colors.forEach(c => {
+    const inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = 'image_color';
+    inp.value = c;
+    container.appendChild(inp);
+  });
+}
+function setMainImg(productId, imageId) {
+  fetch(`/admin/products/${productId}/set-main-image`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({image_id: imageId})
+  }).then(r => r.json()).then(d => {
+    if (d.success) { location.reload(); }
+  });
+}
+function deleteImg(productId, imageId) {
+  if (!confirm('Delete this image?')) return;
+  fetch(`/admin/products/${productId}/delete-image`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({image_id: imageId})
+  }).then(r => r.json()).then(d => {
+    if (d.success) { document.getElementById('img-'+imageId).remove(); }
+  });
+}
+</script>
+{% endblock %}

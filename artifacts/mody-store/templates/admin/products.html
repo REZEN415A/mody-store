@@ -1,0 +1,85 @@
+{% extends 'admin/base.html' %}
+{% block title %}Products — ModY Admin{% endblock %}
+{% block content %}
+<div class="admin-page-header">
+  <h1>Products <span class="count-badge">{{ products|length }}</span></h1>
+  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold"><i class="fas fa-plus"></i> New Product</a>
+</div>
+
+{% if products %}
+<div class="admin-card">
+  <table class="admin-table products-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Status</th>
+        <th>Visible</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="products-tbody">
+      {% for product in products %}
+      <tr data-id="{{ product.id }}">
+        <td>
+          <img class="product-thumb" src="{{ url_for('static', filename='uploads/' + product.main_image) }}"
+               onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'"
+               alt="{{ product.name }}">
+        </td>
+        <td>
+          <a href="{{ url_for('product_detail', product_id=product.id) }}" target="_blank" class="product-link">{{ product.name }}</a>
+        </td>
+        <td>{{ product.category }}</td>
+        <td>
+          EGP {{ product.price|int }}
+          {% if product.old_price %}<br><del class="muted">EGP {{ product.old_price|int }}</del>{% endif %}
+        </td>
+        <td>
+          <span class="{% if product.stock == 0 %}red{% elif product.stock <= 5 %}orange{% else %}green{% endif %}">
+            {{ product.stock }}
+          </span>
+        </td>
+        <td class="badges-cell">
+          {% if product.status_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
+          {% if product.status_new %}<span class="badge badge-new">New</span>{% endif %}
+          {% if product.status_bestseller %}<span class="badge badge-best">Best Seller</span>{% endif %}
+          {% if product.status_sale %}<span class="badge badge-sale">Sale</span>{% endif %}
+          {% if product.status_coming_soon %}<span class="badge badge-soon">Coming Soon</span>{% endif %}
+        </td>
+        <td>
+          <label class="toggle-switch">
+            <input type="checkbox" {% if product.is_visible %}checked{% endif %}
+                   onchange="toggleProduct({{ product.id }}, this)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin_product_edit', product_id=product.id) }}" class="action-btn edit" title="Edit"><i class="fas fa-edit"></i></a>
+          <form method="POST" action="{{ url_for('admin_product_delete', product_id=product.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ product.name }}? This cannot be undone.')">
+            <button type="submit" class="action-btn delete" title="Delete"><i class="fas fa-trash"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fas fa-box-open fa-3x"></i>
+  <h2>No products yet</h2>
+  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold">Add First Product</a>
+</div>
+{% endif %}
+
+<script>
+function toggleProduct(id, checkbox) {
+  fetch(`/admin/products/${id}/toggle`, {method:'POST'})
+    .then(r=>r.json())
+    .then(d=>{ checkbox.checked = d.visible; });
+}
+</script>
+{% endblock %}

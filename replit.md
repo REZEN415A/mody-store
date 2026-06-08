@@ -1,45 +1,65 @@
-# [Project name]
+# ModY Store
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A complete professional clothing e-commerce website with admin dashboard, shopping cart, WhatsApp checkout, and review system.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `cd artifacts/mody-store && python3 app.py` — run the Flask server (port 5000)
+- Workflow: **ModY Store** — auto-starts the Flask app
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Backend: Python 3.12 + Flask 3.0
+- Database: SQLite (via Flask-SQLAlchemy ORM — easy to migrate to PostgreSQL)
+- Auth: Flask-Login + Werkzeug password hashing
+- Frontend: HTML5 + CSS3 + Vanilla JS
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/mody-store/app.py` — Flask app, all models + routes
+- `artifacts/mody-store/templates/` — Jinja2 HTML templates
+- `artifacts/mody-store/templates/admin/` — Admin dashboard templates
+- `artifacts/mody-store/static/css/main.css` — All styles (Black/Gold/White theme)
+- `artifacts/mody-store/static/js/main.js` — Cart, toasts, sliders, animations
+- `artifacts/mody-store/static/uploads/` — Uploaded product images
+- `artifacts/mody-store/database/mody_store.db` — SQLite database (auto-created)
+
+## Default Admin Account
+
+- Email: `asdfghjkluhbvgy134@gmail.com`
+- Password: `mody_store/admin`
+- URL: `/admin`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- SQLAlchemy ORM abstracts all DB queries — swap `SQLALCHEMY_DATABASE_URI` to switch to PostgreSQL with zero code changes
+- Session-based cart (no DB) — fast, works for guests browsing
+- WhatsApp checkout saves order to DB first, then redirects — orders are always recorded
+- Image upload stored in `static/uploads/` with UUID filenames to prevent collisions
+- Admin middleware uses `@admin_required` decorator for clean route protection
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Homepage with horizontal sliders (Featured, New, Best Sellers, per-category)
+- Product detail pages with image gallery, color/size selectors, quantity control
+- Shopping cart with session persistence
+- WhatsApp checkout with automatic order recording
+- Customer review system (verified purchase badge for buyers)
+- Admin dashboard: products CRUD, orders, users, reviews management
+- Analytics: stock alerts, best sellers, order stats
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Theme: Black (#000000), Gold (#D4AF37), White (#FFFFFF)
+- WhatsApp number: +201155797789
+- All products stored in database, none hardcoded
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `init_db()` before starting — auto-called via `if __name__ == '__main__'`
+- Uploaded images go to `static/uploads/` — back this up when migrating
+- To migrate to PostgreSQL: change `SQLALCHEMY_DATABASE_URI` env var, run `db.create_all()`
 
 ## Pointers
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See the `pnpm-workspace` skill for Node.js workspace structure

@@ -1,0 +1,24 @@
+{% extends 'admin/base.html' %}
+{% block title %}Users — ModY Admin{% endblock %}
+{% block content %}
+<div class="admin-page-header">
+  <h1>Users <span class="count-badge">{{ users|length }}</span></h1>
+</div>
+<div class="admin-card">
+  <table class="admin-table">
+    <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Orders</th><th>Joined</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.id }}</td>
+        <td>{{ user.full_name }}</td>
+        <td>{{ user.email }}</td>
+        <td><span class="role-badge {% if user.is_admin %}role-admin{% else %}role-user{% endif %}">{% if user.is_admin %}Admin{% else %}Customer{% endif %}</span></td>
+        <td>{{ user.orders|length }}</td>
+        <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

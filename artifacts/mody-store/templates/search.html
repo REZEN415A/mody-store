@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{% if q %}Search: {{ q }}{% elif category %}{{ category }}{% else %}All Products{% endif %} — ModY Store{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="search-header">
+    <h1 class="page-title">
+      {% if category %}{{ category }}
+      {% elif q %}Results for "{{ q }}"
+      {% else %}All Products{% endif %}
+    </h1>
+    <p class="results-count">{{ products|length }} product{% if products|length != 1 %}s{% endif %} found</p>
+  </div>
+
+  <div class="search-toolbar">
+    <form method="GET" action="{{ url_for('search') }}" class="filter-form">
+      <input type="hidden" name="q" value="{{ q }}">
+      <select name="category" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <select name="sort" onchange="this.form.submit()">
+        <option value="relevance" {% if sort=='relevance' %}selected{% endif %}>Relevance</option>
+        <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest</option>
+        <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Price: High to Low</option>
+      </select>
+    </form>
+  </div>
+
+  {% if products %}
+  <div class="products-grid">
+    {% for product in products %}
+    <div class="product-card" onclick="window.location='{{ url_for('product_detail', product_id=product.id) }}'">
+      <div class="product-img-wrap">
+        <img src="{{ url_for('static', filename='uploads/' + product.main_image) }}"
+             alt="{{ product.name }}" loading="lazy"
+             onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'">
+        <div class="product-badges">
+          {% if product.status_new %}<span class="badge badge-new">New</span>{% endif %}
+          {% if product.status_bestseller %}<span class="badge badge-best">Best Seller</span>{% endif %}
+          {% if product.status_sale %}<span class="badge badge-sale">Sale</span>{% endif %}
+          {% if product.stock == 0 %}<span class="badge badge-oos">Out of Stock</span>{% endif %}
+        </div>
+        {% if product.discount_percent > 0 %}
+        <div class="discount-tag">-{{ product.discount_percent }}%</div>
+        {% endif %}
+        <button class="quick-add-btn" onclick="event.stopPropagation(); quickAdd({{ product.id }}, '{{ product.name|e }}')" title="Quick Add">
+          <i class="fas fa-shopping-bag"></i>
+        </button>
+      </div>
+      <div class="product-info">
+        <p class="product-category">{{ product.category }}</p>
+        <h3 class="product-name">{{ product.name }}</h3>
+        {% if product.avg_rating > 0 %}
+        <div class="product-rating">
+          {% for i in range(1,6) %}
+            <i class="fas fa-star {% if i <= product.avg_rating %}star-filled{% else %}star-empty{% endif %}"></i>
+          {% endfor %}
+          <span>({{ product.review_count }})</span>
+        </div>
+        {% endif %}
+        <div class="product-price">
+          <span class="price-current">EGP {{ product.price|int }}</span>
+          {% if product.old_price %}<span class="price-old">EGP {{ product.old_price|int }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fas fa-search fa-3x"></i>
+    <h2>No products found</h2>
+    <p>Try adjusting your search or browse all categories.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-gold">Browse All</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

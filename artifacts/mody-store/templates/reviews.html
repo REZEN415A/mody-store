@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Reviews — {{ product.name }} — ModY Store{% endblock %}
+{% block content %}
+<div class="page-container">
+  <nav class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a>
+    <i class="fas fa-chevron-right fa-xs"></i>
+    <a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a>
+    <i class="fas fa-chevron-right fa-xs"></i>
+    <span>All Reviews</span>
+  </nav>
+  <div class="reviews-page-header">
+    <h1 class="page-title">Reviews for {{ product.name }}</h1>
+    {% if product.avg_rating > 0 %}
+    <div class="rating-summary">
+      <div class="rating-big">{{ product.avg_rating }}</div>
+      <div class="rating-stars-big">
+        {% for i in range(1, 6) %}
+          <i class="fas fa-star {% if i <= product.avg_rating %}star-filled{% else %}star-empty{% endif %}"></i>
+        {% endfor %}
+        <span>{{ total }} reviews</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="reviews-list">
+    {% for review in reviews %}
+    <div class="review-card">
+      <div class="review-header">
+        <div class="reviewer-avatar">{{ review.author.full_name[0].upper() }}</div>
+        <div class="reviewer-info">
+          <strong>{{ review.author.full_name }}</strong>
+          {% if review.is_verified %}<span class="verified-badge"><i class="fas fa-check-circle"></i> Verified Purchase</span>{% endif %}
+          <span class="review-date">{{ review.created_at.strftime('%B %d, %Y') }}</span>
+        </div>
+        <div class="review-stars">
+          {% for i in range(1, 6) %}
+            <i class="fas fa-star {% if i <= review.rating %}star-filled{% else %}star-empty{% endif %}"></i>
+          {% endfor %}
+        </div>
+      </div>
+      {% if review.comment %}
+      <p class="review-body">{{ review.comment }}</p>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state"><p>No reviews yet.</p></div>
+    {% endfor %}
+  </div>
+
+  {% if total_pages > 1 %}
+  <div class="pagination">
+    {% if page > 1 %}<a href="?page={{ page-1 }}" class="btn btn-outline btn-sm">← Prev</a>{% endif %}
+    <span>Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}<a href="?page={{ page+1 }}" class="btn btn-outline btn-sm">Next →</a>{% endif %}
+  </div>
+  {% endif %}
+  <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline">← Back to Product</a>
+</div>
+{% endblock %}

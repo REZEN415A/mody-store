@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ModY Store{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast-container"></div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="{{ url_for('index') }}" class="logo">
+      <span class="logo-mody">ModY</span><span class="logo-store">Store</span>
+    </a>
+
+    <form class="search-form" action="{{ url_for('search') }}" method="GET">
+      <input type="text" name="q" placeholder="Search for clothes, shoes, accessories..." value="{{ request.args.get('q','') }}" autocomplete="off">
+      <button type="submit"><i class="fas fa-search"></i></button>
+    </form>
+
+    <nav class="header-actions">
+      {% if current_user.is_authenticated %}
+        <div class="user-menu">
+          <button class="user-menu-btn"><i class="fas fa-user"></i> {{ current_user.full_name.split()[0] }} <i class="fas fa-chevron-down fa-xs"></i></button>
+          <div class="user-dropdown">
+            {% if current_user.is_admin %}
+              <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn-header">Login</a>
+        <a href="{{ url_for('register') }}" class="btn-header btn-gold">Register</a>
+      {% endif %}
+      <a href="{{ url_for('cart') }}" class="cart-btn">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="cart-badge" id="cart-badge">{{ cart_count }}</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- CATEGORIES NAV -->
+  <nav class="categories-nav">
+    <div class="categories-inner">
+      <a href="{{ url_for('index') }}">All</a>
+      {% for cat in categories %}
+      <a href="{{ url_for('category', category_name=cat) }}" {% if request.path == url_for('category', category_name=cat) %}class="active"{% endif %}>{{ cat }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+</header>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">
+      <span>{{ message }}</span>
+      <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<!-- MAIN -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-mody">ModY</span><span class="logo-store">Store</span>
+      <p>Premium fashion for the modern world.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Shop</h4>
+      {% for cat in categories %}
+      <a href="{{ url_for('category', category_name=cat) }}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+    <div class="footer-links">
+      <h4>Contact</h4>
+      <a href="https://wa.me/201155797789" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; {{ current_year }} ModY Store. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div id="login-modal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeModal('login-modal')"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('login-modal')"><i class="fas fa-times"></i></button>
+    <h3>Login Required</h3>
+    <p>Please log in to add items to your cart and place orders.</p>
+    <div class="modal-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-gold">Login</a>
+      <a href="{{ url_for('register') }}" class="btn btn-outline">Register</a>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

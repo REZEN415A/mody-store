@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}ModY Store — Premium Fashion{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-sub">New Season Collection</p>
+    <h1 class="hero-title">Dress to<br><span class="gold">Impress</span></h1>
+    <p class="hero-desc">Discover premium fashion crafted for the bold and the modern.</p>
+    <a href="{{ url_for('search') }}" class="btn btn-gold btn-lg hero-cta">Shop Now <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="hero-decoration">
+    <div class="hero-ring"></div>
+    <div class="hero-ring ring-2"></div>
+  </div>
+</section>
+
+{% macro product_card(product) %}
+<div class="product-card" onclick="window.location='{{ url_for('product_detail', product_id=product.id) }}'">
+  <div class="product-img-wrap">
+    <img src="{{ url_for('static', filename='uploads/' + product.main_image) }}"
+         alt="{{ product.name }}"
+         loading="lazy"
+         onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'">
+    <div class="product-badges">
+      {% if product.status_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
+      {% if product.status_new %}<span class="badge badge-new">New</span>{% endif %}
+      {% if product.status_bestseller %}<span class="badge badge-best">Best Seller</span>{% endif %}
+      {% if product.status_sale %}<span class="badge badge-sale">Sale</span>{% endif %}
+      {% if product.status_coming_soon %}<span class="badge badge-soon">Coming Soon</span>{% endif %}
+      {% if product.stock == 0 %}<span class="badge badge-oos">Out of Stock</span>{% endif %}
+    </div>
+    {% if product.discount_percent > 0 %}
+    <div class="discount-tag">-{{ product.discount_percent }}%</div>
+    {% endif %}
+    <button class="quick-add-btn" onclick="event.stopPropagation(); quickAdd({{ product.id }}, '{{ product.name|e }}')" title="Quick Add">
+      <i class="fas fa-shopping-bag"></i>
+    </button>
+  </div>
+  <div class="product-info">
+    <p class="product-category">{{ product.category }}</p>
+    <h3 class="product-name">{{ product.name }}</h3>
+    {% if product.avg_rating > 0 %}
+    <div class="product-rating">
+      {% for i in range(1, 6) %}
+        <i class="fas fa-star {% if i <= product.avg_rating %}star-filled{% else %}star-empty{% endif %}"></i>
+      {% endfor %}
+      <span>({{ product.review_count }})</span>
+    </div>
+    {% endif %}
+    <div class="product-price">
+      <span class="price-current">EGP {{ product.price|int }}</span>
+      {% if product.old_price %}
+      <span class="price-old">EGP {{ product.old_price|int }}</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro product_slider(title, products, section_id) %}
+{% if products %}
+<section class="product-section" id="{{ section_id }}">
+  <div class="section-header">
+    <h2 class="section-title">{{ title }}</h2>
+    <div class="slider-controls">
+      <button class="slider-btn" onclick="slideLeft('{{ section_id }}-track')"><i class="fas fa-chevron-left"></i></button>
+      <button class="slider-btn" onclick="slideRight('{{ section_id }}-track')"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </div>
+  <div class="slider-wrapper">
+    <div class="product-track" id="{{ section_id }}-track">
+      {% for product in products %}
+        {{ product_card(product) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% if featured %}
+<section class="featured-section">
+  <div class="section-header">
+    <h2 class="section-title"><i class="fas fa-star gold"></i> Featured Products</h2>
+  </div>
+  <div class="featured-grid">
+    {% for product in featured %}
+      {{ product_card(product) }}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{{ product_slider('🆕 New Arrivals', new_products, 'new-arrivals') }}
+{{ product_slider('🔥 Best Sellers', bestsellers, 'best-sellers') }}
+
+{% for cat, products in cat_products.items() %}
+  {{ product_slider(cat, products, 'cat-' + cat|lower|replace(' ', '-')) }}
+{% endfor %}
+
+{% if not featured and not new_products and not bestsellers %}
+<div class="empty-state">
+  <i class="fas fa-store fa-3x"></i>
+  <h2>No Products Yet</h2>
+  <p>Check back soon — amazing products are coming!</p>
+  {% if current_user.is_authenticated and current_user.is_admin %}
+  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold">Add First Product</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

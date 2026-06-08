@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — ModY Store{% endblock %}
+{% block head %}
+<script>
+  const COLOR_IMAGES = {{ color_images|safe }};
+  const ALL_IMAGES = {{ all_images | map(attribute='filename') | list | tojson }};
+</script>
+{% endblock %}
+{% block content %}
+
+<div class="product-page">
+  <!-- BREADCRUMB -->
+  <nav class="breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a>
+    <i class="fas fa-chevron-right fa-xs"></i>
+    <a href="{{ url_for('category', category_name=product.category) }}">{{ product.category }}</a>
+    <i class="fas fa-chevron-right fa-xs"></i>
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="product-detail-layout">
+    <!-- GALLERY -->
+    <div class="product-gallery">
+      <div class="gallery-main">
+        <img id="main-gallery-img"
+             src="{{ url_for('static', filename='uploads/' + product.main_image) }}"
+             alt="{{ product.name }}"
+             onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'">
+        <div class="gallery-badges">
+          {% if product.status_sale and product.discount_percent %}<span class="badge badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
+          {% if product.stock == 0 %}<span class="badge badge-oos">Out of Stock</span>{% endif %}
+        </div>
+      </div>
+      <div class="gallery-thumbs" id="gallery-thumbs">
+        {% for img in all_images %}
+        <div class="thumb {% if img.is_main %}active{% endif %}" onclick="setMainImage('{{ img.filename }}', this)">
+          <img src="{{ url_for('static', filename='uploads/' + img.filename) }}"
+               alt="{{ product.name }}"
+               onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- PRODUCT INFO -->
+    <div class="product-purchase">
+      <div class="product-badges mb-sm">
+        {% if product.status_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
+        {% if product.status_new %}<span class="badge badge-new">New</span>{% endif %}
+        {% if product.status_bestseller %}<span class="badge badge-best">Best Seller</span>{% endif %}
+        {% if product.status_sale %}<span class="badge badge-sale">Sale</span>{% endif %}
+        {% if product.status_coming_soon %}<span class="badge badge-soon">Coming Soon</span>{% endif %}
+      </div>
+
+      <h1 class="product-title">{{ product.name }}</h1>
+
+      {% if product.avg_rating > 0 %}
+      <div class="rating-row">
+        <div class="stars">
+          {% for i in range(1, 6) %}
+            <i class="fas fa-star {% if i <= product.avg_rating %}star-filled{% else %}star-empty{% endif %}"></i>
+          {% endfor %}
+        </div>
+        <span class="rating-val">{{ product.avg_rating }}</span>
+        <a href="#reviews-section" class="rating-count">({{ product.review_count }} reviews)</a>
+      </div>
+      {% endif %}
+
+      <div class="price-row">
+        <span class="price-current-lg">EGP {{ product.price|int }}</span>
+        {% if product.old_price %}
+        <span class="price-old-lg">EGP {{ product.old_price|int }}</span>
+        <span class="price-save">Save {{ product.discount_percent }}%</span>
+        {% endif %}
+      </div>
+
+      {% if product.description %}
+      <div class="product-desc">
+        <p>{{ product.description }}</p>
+      </div>
+      {% endif %}
+
+      {% if product.colors %}
+      <div class="option-group">
+        <label>Color: <strong id="selected-color-label">{{ product.colors[0].name }}</strong></label>
+        <div class="color-options">
+          {% for color in product.colors %}
+          <button class="color-btn {% if loop.first %}active{% endif %}"
+                  data-color="{{ color.name }}"
+                  onclick="selectColor('{{ color.name }}', this)"
+                  title="{{ color.name }}"
+                  {% if color.hex_code %}style="background:{{ color.hex_code }}"{% endif %}>
+            {% if not color.hex_code %}{{ color.name }}{% endif %}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if product.sizes %}
+      <div class="option-group">
+        <label>Size: <strong id="selected-size-label">Select size</strong></label>
+        <div class="size-options">
+          {% for size in product.sizes %}
+          <button class="size-btn" data-size="{{ size.name }}" onclick="selectSize('{{ size.name }}', this)">{{ size.name }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="option-group">
+        <label>Quantity:</label>
+        <div class="qty-control">
+          <button onclick="changeQty(-1)"><i class="fas fa-minus"></i></button>
+          <input type="number" id="qty-input" value="1" min="1" max="{{ product.stock }}">
+          <button onclick="changeQty(1)"><i class="fas fa-plus"></i></button>
+        </div>
+        {% if product.stock > 0 %}
+        <span class="stock-info">{{ product.stock }} in stock</span>
+        {% else %}
+        <span class="stock-info out">Out of stock</span>
+        {% endif %}
+      </div>
+
+      <div class="purchase-actions">
+        {% if product.stock > 0 and not product.status_coming_soon %}
+        <button class="btn btn-gold btn-lg w-full" onclick="addToCart({{ product.id }}, '{{ product.name|e }}')">
+          <i class="fas fa-shopping-bag"></i> Add to Cart
+        </button>
+        {% else %}
+        <button class="btn btn-disabled btn-lg w-full" disabled>
+          {% if product.status_coming_soon %}Coming Soon{% else %}Out of Stock{% endif %}
+        </button>
+        {% endif %}
+      </div>
+
+      <div class="product-meta">
+        <span><i class="fas fa-tag"></i> {{ product.category }}</span>
+        {% if product.stock > 0 %}
+        <span><i class="fas fa-check-circle green"></i> In Stock</span>
+        {% else %}
+        <span><i class="fas fa-times-circle red"></i> Out of Stock</span>
+        {% endif %}
+        <span><i class="fab fa-whatsapp green"></i> WhatsApp Checkout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEWS SECTION -->
+  <div class="reviews-section" id="reviews-section">
+    <h2 class="section-title">Customer Reviews</h2>
+
+    {% if product.avg_rating > 0 %}
+    <div class="rating-summary">
+      <div class="rating-big">{{ product.avg_rating }}</div>
+      <div class="rating-stars-big">
+        {% for i in range(1, 6) %}
+          <i class="fas fa-star {% if i <= product.avg_rating %}star-filled{% else %}star-empty{% endif %}"></i>
+        {% endfor %}
+        <span>{{ total_reviews }} reviews</span>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if shown_reviews %}
+    <div class="reviews-list">
+      {% for review in shown_reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div class="reviewer-avatar">{{ review.author.full_name[0].upper() }}</div>
+          <div class="reviewer-info">
+            <strong>{{ review.author.full_name }}</strong>
+            {% if review.is_verified %}<span class="verified-badge"><i class="fas fa-check-circle"></i> Verified Purchase</span>{% endif %}
+            <span class="review-date">{{ review.created_at.strftime('%b %d, %Y') }}</span>
+          </div>
+          <div class="review-stars">
+            {% for i in range(1, 6) %}
+              <i class="fas fa-star {% if i <= review.rating %}star-filled{% else %}star-empty{% endif %}"></i>
+            {% endfor %}
+          </div>
+        </div>
+        {% if review.comment %}
+        <p class="review-body">{{ review.comment }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if total_reviews > 2 %}
+    <a href="{{ url_for('all_reviews', product_id=product.id) }}" class="btn btn-outline btn-sm">View All {{ total_reviews }} Reviews</a>
+    {% endif %}
+    {% else %}
+    <p class="no-reviews">No reviews yet. Be the first to review this product!</p>
+    {% endif %}
+
+    {% if current_user.is_authenticated and not user_reviewed %}
+    <div class="review-form-card">
+      <h3>Write a Review</h3>
+      {% if not user_purchased %}
+      <p class="review-note"><i class="fas fa-info-circle"></i> Your review will be marked as a verified purchase once you complete an order for this product.</p>
+      {% endif %}
+      <form method="POST" action="{{ url_for('submit_review', product_id=product.id) }}">
+        <div class="star-select" id="star-select">
+          {% for i in range(1, 6) %}
+          <i class="fas fa-star star-pick" data-val="{{ i }}" onclick="setRating({{ i }})"></i>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="rating" id="rating-input" value="0">
+        <textarea name="comment" placeholder="Share your experience with this product..." rows="4"></textarea>
+        <button type="submit" class="btn btn-gold">Submit Review</button>
+      </form>
+    </div>
+    {% elif current_user.is_authenticated and user_reviewed %}
+    <p class="review-done"><i class="fas fa-check-circle"></i> You have already reviewed this product.</p>
+    {% else %}
+    <p class="login-prompt"><a href="{{ url_for('login') }}">Login</a> to leave a review.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function selectColor(color, el) {
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('selected-color-label').textContent = color;
+  const imgs = COLOR_IMAGES[color];
+  if (imgs && imgs.length > 0) {
+    setMainImage(imgs[0], null);
+    const thumbs = document.getElementById('gallery-thumbs');
+    thumbs.innerHTML = '';
+    imgs.forEach((fn, i) => {
+      const d = document.createElement('div');
+      d.className = 'thumb' + (i===0?' active':'');
+      d.onclick = function(){ setMainImage(fn, this); };
+      d.innerHTML = `<img src="/static/uploads/${fn}" onerror="this.src='/static/img/placeholder.png'">`;
+      thumbs.appendChild(d);
+    });
+  }
+}
+function selectSize(size, el) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('selected-size-label').textContent = size;
+}
+function setMainImage(filename, el) {
+  document.getElementById('main-gallery-img').src = '/static/uploads/' + filename;
+  if (el) {
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+}
+function changeQty(delta) {
+  const inp = document.getElementById('qty-input');
+  const max = parseInt(inp.max) || 999;
+  inp.value = Math.max(1, Math.min(max, parseInt(inp.value) + delta));
+}
+function setRating(val) {
+  document.getElementById('rating-input').value = val;
+  document.querySelectorAll('.star-pick').forEach((s, i) => {
+    s.style.color = i < val ? '#D4AF37' : '#444';
+  });
+}
+function addToCart(productId, name) {
+  const color = document.querySelector('.color-btn.active')?.dataset.color || '';
+  const size = document.querySelector('.size-btn.active')?.dataset.size || '';
+  {% if product.sizes %}
+  if (!size) { showToast('Please select a size.', 'error'); return; }
+  {% endif %}
+  const qty = parseInt(document.getElementById('qty-input').value);
+  fetch('/cart/add', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({product_id: productId, color, size, quantity: qty})
+  }).then(r => r.json()).then(d => {
+    if (d.error === 'login_required') { openModal('login-modal'); return; }
+    if (d.success) {
+      updateCartBadge(d.cart_count);
+      showToast(d.message, 'success');
+    } else {
+      showToast(d.error || 'Error adding to cart', 'error');
+    }
+  });
+}
+</script>
+{% endblock %}

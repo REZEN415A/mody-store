@@ -1,0 +1,51 @@
+{% extends 'admin/base.html' %}
+{% block title %}Reviews — ModY Admin{% endblock %}
+{% block content %}
+<div class="admin-page-header">
+  <h1>Reviews <span class="count-badge">{{ reviews|length }}</span></h1>
+</div>
+{% if reviews %}
+<div class="admin-card">
+  <table class="admin-table">
+    <thead><tr><th>#</th><th>Product</th><th>Customer</th><th>Rating</th><th>Comment</th><th>Verified</th><th>Visible</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for review in reviews %}
+      <tr>
+        <td>{{ review.id }}</td>
+        <td><a href="{{ url_for('product_detail', product_id=review.product_id) }}" target="_blank">{{ review.product.name }}</a></td>
+        <td>{{ review.author.full_name }}</td>
+        <td>
+          {% for i in range(1,6) %}
+            <i class="fas fa-star {% if i <= review.rating %}star-filled{% else %}star-empty{% endif %}"></i>
+          {% endfor %}
+        </td>
+        <td class="review-comment-cell">{{ review.comment or '—' }}</td>
+        <td>{% if review.is_verified %}<span class="green"><i class="fas fa-check"></i></span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>
+          <label class="toggle-switch">
+            <input type="checkbox" {% if review.is_visible %}checked{% endif %} onchange="toggleReview({{ review.id }}, this)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td>{{ review.created_at.strftime('%b %d, %Y') }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('admin_review_delete', review_id=review.id) }}" onsubmit="return confirm('Delete this review?')">
+            <button type="submit" class="action-btn delete"><i class="fas fa-trash"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><i class="fas fa-star fa-3x"></i><h2>No reviews yet.</h2></div>
+{% endif %}
+<script>
+function toggleReview(id, checkbox) {
+  fetch(`/admin/reviews/${id}/toggle`, {method:'POST'})
+    .then(r=>r.json())
+    .then(d=>{ checkbox.checked = d.visible; });
+}
+</script>
+{% endblock %}
