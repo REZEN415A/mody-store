@@ -1,21 +1,23 @@
 {% extends 'admin/base.html' %}
-{% block title %}Users — ModY Admin{% endblock %}
+{% block title %}المستخدمون — لوحة تحكم ModY{% endblock %}
 {% block content %}
 <div class="admin-page-header">
-  <h1>Users <span class="count-badge">{{ users|length }}</span></h1>
+  <h1>المستخدمون <span class="count-badge">{{ users|length }}</span></h1>
 </div>
 <div class="admin-card">
   <table class="admin-table">
-    <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Orders</th><th>Joined</th></tr></thead>
+    <thead>
+      <tr><th>#</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الدور</th><th>الطلبات</th><th>تاريخ التسجيل</th></tr>
+    </thead>
     <tbody>
       {% for user in users %}
       <tr>
         <td>{{ user.id }}</td>
         <td>{{ user.full_name }}</td>
         <td>{{ user.email }}</td>
-        <td><span class="role-badge {% if user.is_admin %}role-admin{% else %}role-user{% endif %}">{% if user.is_admin %}Admin{% else %}Customer{% endif %}</span></td>
+        <td><span class="role-badge {% if user.is_admin %}role-admin{% else %}role-user{% endif %}">{% if user.is_admin %}مدير{% else %}عميل{% endif %}</span></td>
         <td>{{ user.orders|length }}</td>
-        <td>{{ user.created_at.strftime('%b %d, %Y') }}</td>
+        <td>{{ user.created_at.strftime('%d/%m/%Y') }}</td>
       </tr>
       {% endfor %}
     </tbody>

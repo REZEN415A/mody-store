@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ product.name }} — ModY Store{% endblock %}
+{% block title %}{{ product.name }} — متجر ModY{% endblock %}
 {% block head %}
 <script>
   const COLOR_IMAGES = {{ color_images|safe }};
@@ -9,17 +9,17 @@
 {% block content %}
 
 <div class="product-page">
-  <!-- BREADCRUMB -->
+  <!-- مسار التنقل -->
   <nav class="breadcrumb">
-    <a href="{{ url_for('index') }}">Home</a>
-    <i class="fas fa-chevron-right fa-xs"></i>
+    <a href="{{ url_for('index') }}">الرئيسية</a>
+    <i class="fas fa-chevron-left fa-xs"></i>
     <a href="{{ url_for('category', category_name=product.category) }}">{{ product.category }}</a>
-    <i class="fas fa-chevron-right fa-xs"></i>
+    <i class="fas fa-chevron-left fa-xs"></i>
     <span>{{ product.name }}</span>
   </nav>
 
   <div class="product-detail-layout">
-    <!-- GALLERY -->
+    <!-- معرض الصور -->
     <div class="product-gallery">
       <div class="gallery-main">
         <img id="main-gallery-img"
@@ -28,7 +28,7 @@
              onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'">
         <div class="gallery-badges">
           {% if product.status_sale and product.discount_percent %}<span class="badge badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
-          {% if product.stock == 0 %}<span class="badge badge-oos">Out of Stock</span>{% endif %}
+          {% if product.stock == 0 %}<span class="badge badge-oos">نفد المخزون</span>{% endif %}
         </div>
       </div>
       <div class="gallery-thumbs" id="gallery-thumbs">
@@ -42,14 +42,14 @@
       </div>
     </div>
 
-    <!-- PRODUCT INFO -->
+    <!-- معلومات المنتج والشراء -->
     <div class="product-purchase">
       <div class="product-badges mb-sm">
-        {% if product.status_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
-        {% if product.status_new %}<span class="badge badge-new">New</span>{% endif %}
-        {% if product.status_bestseller %}<span class="badge badge-best">Best Seller</span>{% endif %}
-        {% if product.status_sale %}<span class="badge badge-sale">Sale</span>{% endif %}
-        {% if product.status_coming_soon %}<span class="badge badge-soon">Coming Soon</span>{% endif %}
+        {% if product.status_featured %}<span class="badge badge-featured">مميز</span>{% endif %}
+        {% if product.status_new %}<span class="badge badge-new">جديد</span>{% endif %}
+        {% if product.status_bestseller %}<span class="badge badge-best">الأكثر مبيعاً</span>{% endif %}
+        {% if product.status_sale %}<span class="badge badge-sale">تخفيض</span>{% endif %}
+        {% if product.status_coming_soon %}<span class="badge badge-soon">قريباً</span>{% endif %}
       </div>
 
       <h1 class="product-title">{{ product.name }}</h1>
@@ -62,15 +62,15 @@
           {% endfor %}
         </div>
         <span class="rating-val">{{ product.avg_rating }}</span>
-        <a href="#reviews-section" class="rating-count">({{ product.review_count }} reviews)</a>
+        <a href="#reviews-section" class="rating-count">({{ product.review_count }} تقييم)</a>
       </div>
       {% endif %}
 
       <div class="price-row">
-        <span class="price-current-lg">EGP {{ product.price|int }}</span>
+        <span class="price-current-lg">{{ product.price|int }} ج.م</span>
         {% if product.old_price %}
-        <span class="price-old-lg">EGP {{ product.old_price|int }}</span>
-        <span class="price-save">Save {{ product.discount_percent }}%</span>
+        <span class="price-old-lg">{{ product.old_price|int }} ج.م</span>
+        <span class="price-save">وفّر {{ product.discount_percent }}%</span>
         {% endif %}
       </div>
 
@@ -82,7 +82,7 @@
 
       {% if product.colors %}
       <div class="option-group">
-        <label>Color: <strong id="selected-color-label">{{ product.colors[0].name }}</strong></label>
+        <label>اللون: <strong id="selected-color-label">{{ product.colors[0].name }}</strong></label>
         <div class="color-options">
           {% for color in product.colors %}
           <button class="color-btn {% if loop.first %}active{% endif %}"
@@ -99,7 +99,7 @@
 
       {% if product.sizes %}
       <div class="option-group">
-        <label>Size: <strong id="selected-size-label">Select size</strong></label>
+        <label>المقاس: <strong id="selected-size-label">اختر المقاس</strong></label>
         <div class="size-options">
           {% for size in product.sizes %}
           <button class="size-btn" data-size="{{ size.name }}" onclick="selectSize('{{ size.name }}', this)">{{ size.name }}</button>
@@ -109,27 +109,27 @@
       {% endif %}
 
       <div class="option-group">
-        <label>Quantity:</label>
+        <label>الكمية:</label>
         <div class="qty-control">
           <button onclick="changeQty(-1)"><i class="fas fa-minus"></i></button>
           <input type="number" id="qty-input" value="1" min="1" max="{{ product.stock }}">
           <button onclick="changeQty(1)"><i class="fas fa-plus"></i></button>
         </div>
         {% if product.stock > 0 %}
-        <span class="stock-info">{{ product.stock }} in stock</span>
+        <span class="stock-info">{{ product.stock }} قطعة متاحة</span>
         {% else %}
-        <span class="stock-info out">Out of stock</span>
+        <span class="stock-info out">نفد المخزون</span>
         {% endif %}
       </div>
 
       <div class="purchase-actions">
         {% if product.stock > 0 and not product.status_coming_soon %}
         <button class="btn btn-gold btn-lg w-full" onclick="addToCart({{ product.id }}, '{{ product.name|e }}')">
-          <i class="fas fa-shopping-bag"></i> Add to Cart
+          <i class="fas fa-shopping-bag"></i> أضف إلى السلة
         </button>
         {% else %}
         <button class="btn btn-disabled btn-lg w-full" disabled>
-          {% if product.status_coming_soon %}Coming Soon{% else %}Out of Stock{% endif %}
+          {% if product.status_coming_soon %}قريباً{% else %}نفد المخزون{% endif %}
         </button>
         {% endif %}
       </div>
@@ -137,18 +137,18 @@
       <div class="product-meta">
         <span><i class="fas fa-tag"></i> {{ product.category }}</span>
         {% if product.stock > 0 %}
-        <span><i class="fas fa-check-circle green"></i> In Stock</span>
+        <span><i class="fas fa-check-circle green"></i> متوفر</span>
         {% else %}
-        <span><i class="fas fa-times-circle red"></i> Out of Stock</span>
+        <span><i class="fas fa-times-circle red"></i> غير متوفر</span>
         {% endif %}
-        <span><i class="fab fa-whatsapp green"></i> WhatsApp Checkout</span>
+        <span><i class="fab fa-whatsapp green"></i> دفع عبر واتساب</span>
       </div>
     </div>
   </div>
 
-  <!-- REVIEWS SECTION -->
+  <!-- قسم التقييمات -->
   <div class="reviews-section" id="reviews-section">
-    <h2 class="section-title">Customer Reviews</h2>
+    <h2 class="section-title">آراء العملاء</h2>
 
     {% if product.avg_rating > 0 %}
     <div class="rating-summary">
@@ -157,7 +157,7 @@
         {% for i in range(1, 6) %}
           <i class="fas fa-star {% if i <= product.avg_rating %}star-filled{% else %}star-empty{% endif %}"></i>
         {% endfor %}
-        <span>{{ total_reviews }} reviews</span>
+        <span>{{ total_reviews }} تقييم</span>
       </div>
     </div>
     {% endif %}
@@ -170,8 +170,8 @@
           <div class="reviewer-avatar">{{ review.author.full_name[0].upper() }}</div>
           <div class="reviewer-info">
             <strong>{{ review.author.full_name }}</strong>
-            {% if review.is_verified %}<span class="verified-badge"><i class="fas fa-check-circle"></i> Verified Purchase</span>{% endif %}
-            <span class="review-date">{{ review.created_at.strftime('%b %d, %Y') }}</span>
+            {% if review.is_verified %}<span class="verified-badge"><i class="fas fa-check-circle"></i> مشتري موثق</span>{% endif %}
+            <span class="review-date">{{ review.created_at.strftime('%d %b %Y') }}</span>
           </div>
           <div class="review-stars">
             {% for i in range(1, 6) %}
@@ -186,17 +186,17 @@
       {% endfor %}
     </div>
     {% if total_reviews > 2 %}
-    <a href="{{ url_for('all_reviews', product_id=product.id) }}" class="btn btn-outline btn-sm">View All {{ total_reviews }} Reviews</a>
+    <a href="{{ url_for('all_reviews', product_id=product.id) }}" class="btn btn-outline btn-sm">عرض جميع التقييمات ({{ total_reviews }})</a>
     {% endif %}
     {% else %}
-    <p class="no-reviews">No reviews yet. Be the first to review this product!</p>
+    <p class="no-reviews">لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج!</p>
     {% endif %}
 
     {% if current_user.is_authenticated and not user_reviewed %}
     <div class="review-form-card">
-      <h3>Write a Review</h3>
+      <h3>اكتب تقييمك</h3>
       {% if not user_purchased %}
-      <p class="review-note"><i class="fas fa-info-circle"></i> Your review will be marked as a verified purchase once you complete an order for this product.</p>
+      <p class="review-note"><i class="fas fa-info-circle"></i> سيُضاف شارة "مشتري موثق" لتقييمك بعد إتمام طلب لهذا المنتج.</p>
       {% endif %}
       <form method="POST" action="{{ url_for('submit_review', product_id=product.id) }}">
         <div class="star-select" id="star-select">
@@ -205,14 +205,14 @@
           {% endfor %}
         </div>
         <input type="hidden" name="rating" id="rating-input" value="0">
-        <textarea name="comment" placeholder="Share your experience with this product..." rows="4"></textarea>
-        <button type="submit" class="btn btn-gold">Submit Review</button>
+        <textarea name="comment" placeholder="شاركنا تجربتك مع هذا المنتج..." rows="4"></textarea>
+        <button type="submit" class="btn btn-gold">إرسال التقييم</button>
       </form>
     </div>
     {% elif current_user.is_authenticated and user_reviewed %}
-    <p class="review-done"><i class="fas fa-check-circle"></i> You have already reviewed this product.</p>
+    <p class="review-done"><i class="fas fa-check-circle"></i> لقد قيّمت هذا المنتج مسبقاً.</p>
     {% else %}
-    <p class="login-prompt"><a href="{{ url_for('login') }}">Login</a> to leave a review.</p>
+    <p class="login-prompt"><a href="{{ url_for('login') }}">سجّل الدخول</a> لكتابة تقييم.</p>
     {% endif %}
   </div>
 </div>
@@ -263,7 +263,7 @@ function addToCart(productId, name) {
   const color = document.querySelector('.color-btn.active')?.dataset.color || '';
   const size = document.querySelector('.size-btn.active')?.dataset.size || '';
   {% if product.sizes %}
-  if (!size) { showToast('Please select a size.', 'error'); return; }
+  if (!size) { showToast('الرجاء اختيار المقاس أولاً.', 'error'); return; }
   {% endif %}
   const qty = parseInt(document.getElementById('qty-input').value);
   fetch('/cart/add', {
@@ -276,7 +276,7 @@ function addToCart(productId, name) {
       updateCartBadge(d.cart_count);
       showToast(d.message, 'success');
     } else {
-      showToast(d.error || 'Error adding to cart', 'error');
+      showToast(d.error || 'حدث خطأ', 'error');
     }
   });
 }

@@ -1,13 +1,15 @@
 {% extends 'admin/base.html' %}
-{% block title %}Reviews — ModY Admin{% endblock %}
+{% block title %}التقييمات — لوحة تحكم ModY{% endblock %}
 {% block content %}
 <div class="admin-page-header">
-  <h1>Reviews <span class="count-badge">{{ reviews|length }}</span></h1>
+  <h1>التقييمات <span class="count-badge">{{ reviews|length }}</span></h1>
 </div>
 {% if reviews %}
 <div class="admin-card">
   <table class="admin-table">
-    <thead><tr><th>#</th><th>Product</th><th>Customer</th><th>Rating</th><th>Comment</th><th>Verified</th><th>Visible</th><th>Date</th><th>Actions</th></tr></thead>
+    <thead>
+      <tr><th>#</th><th>المنتج</th><th>العميل</th><th>التقييم</th><th>التعليق</th><th>موثق</th><th>ظاهر</th><th>التاريخ</th><th>الإجراء</th></tr>
+    </thead>
     <tbody>
       {% for review in reviews %}
       <tr>
@@ -27,9 +29,9 @@
             <span class="toggle-slider"></span>
           </label>
         </td>
-        <td>{{ review.created_at.strftime('%b %d, %Y') }}</td>
+        <td>{{ review.created_at.strftime('%d/%m/%Y') }}</td>
         <td>
-          <form method="POST" action="{{ url_for('admin_review_delete', review_id=review.id) }}" onsubmit="return confirm('Delete this review?')">
+          <form method="POST" action="{{ url_for('admin_review_delete', review_id=review.id) }}" onsubmit="return confirm('هل تريد حذف هذا التقييم؟')">
             <button type="submit" class="action-btn delete"><i class="fas fa-trash"></i></button>
           </form>
         </td>
@@ -39,7 +41,7 @@
   </table>
 </div>
 {% else %}
-<div class="empty-state"><i class="fas fa-star fa-3x"></i><h2>No reviews yet.</h2></div>
+<div class="empty-state"><i class="fas fa-star fa-3x"></i><h2>لا توجد تقييمات بعد.</h2></div>
 {% endif %}
 <script>
 function toggleReview(id, checkbox) {

@@ -1,9 +1,9 @@
 {% extends 'admin/base.html' %}
-{% block title %}Products — ModY Admin{% endblock %}
+{% block title %}المنتجات — لوحة تحكم ModY{% endblock %}
 {% block content %}
 <div class="admin-page-header">
-  <h1>Products <span class="count-badge">{{ products|length }}</span></h1>
-  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold"><i class="fas fa-plus"></i> New Product</a>
+  <h1>المنتجات <span class="count-badge">{{ products|length }}</span></h1>
+  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold"><i class="fas fa-plus"></i> منتج جديد</a>
 </div>
 
 {% if products %}
@@ -11,21 +11,22 @@
   <table class="admin-table products-table">
     <thead>
       <tr>
-        <th>Image</th>
-        <th>Name</th>
-        <th>Category</th>
-        <th>Price</th>
-        <th>Stock</th>
-        <th>Status</th>
-        <th>Visible</th>
-        <th>Actions</th>
+        <th>الصورة</th>
+        <th>الاسم</th>
+        <th>الفئة</th>
+        <th>السعر</th>
+        <th>المخزون</th>
+        <th>الحالة</th>
+        <th>مرئي</th>
+        <th>الإجراءات</th>
       </tr>
     </thead>
-    <tbody id="products-tbody">
+    <tbody>
       {% for product in products %}
       <tr data-id="{{ product.id }}">
         <td>
-          <img class="product-thumb" src="{{ url_for('static', filename='uploads/' + product.main_image) }}"
+          <img class="product-thumb"
+               src="{{ url_for('static', filename='uploads/' + product.main_image) }}"
                onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'"
                alt="{{ product.name }}">
         </td>
@@ -34,8 +35,8 @@
         </td>
         <td>{{ product.category }}</td>
         <td>
-          EGP {{ product.price|int }}
-          {% if product.old_price %}<br><del class="muted">EGP {{ product.old_price|int }}</del>{% endif %}
+          {{ product.price|int }} ج.م
+          {% if product.old_price %}<br><del class="muted">{{ product.old_price|int }} ج.م</del>{% endif %}
         </td>
         <td>
           <span class="{% if product.stock == 0 %}red{% elif product.stock <= 5 %}orange{% else %}green{% endif %}">
@@ -43,11 +44,11 @@
           </span>
         </td>
         <td class="badges-cell">
-          {% if product.status_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
-          {% if product.status_new %}<span class="badge badge-new">New</span>{% endif %}
-          {% if product.status_bestseller %}<span class="badge badge-best">Best Seller</span>{% endif %}
-          {% if product.status_sale %}<span class="badge badge-sale">Sale</span>{% endif %}
-          {% if product.status_coming_soon %}<span class="badge badge-soon">Coming Soon</span>{% endif %}
+          {% if product.status_featured %}<span class="badge badge-featured">مميز</span>{% endif %}
+          {% if product.status_new %}<span class="badge badge-new">جديد</span>{% endif %}
+          {% if product.status_bestseller %}<span class="badge badge-best">الأكثر مبيعاً</span>{% endif %}
+          {% if product.status_sale %}<span class="badge badge-sale">تخفيض</span>{% endif %}
+          {% if product.status_coming_soon %}<span class="badge badge-soon">قريباً</span>{% endif %}
         </td>
         <td>
           <label class="toggle-switch">
@@ -57,9 +58,10 @@
           </label>
         </td>
         <td class="actions-cell">
-          <a href="{{ url_for('admin_product_edit', product_id=product.id) }}" class="action-btn edit" title="Edit"><i class="fas fa-edit"></i></a>
-          <form method="POST" action="{{ url_for('admin_product_delete', product_id=product.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ product.name }}? This cannot be undone.')">
-            <button type="submit" class="action-btn delete" title="Delete"><i class="fas fa-trash"></i></button>
+          <a href="{{ url_for('admin_product_edit', product_id=product.id) }}" class="action-btn edit" title="تعديل"><i class="fas fa-edit"></i></a>
+          <form method="POST" action="{{ url_for('admin_product_delete', product_id=product.id) }}" style="display:inline"
+                onsubmit="return confirm('هل تريد حذف {{ product.name }}؟ لا يمكن التراجع.')">
+            <button type="submit" class="action-btn delete" title="حذف"><i class="fas fa-trash"></i></button>
           </form>
         </td>
       </tr>
@@ -70,8 +72,8 @@
 {% else %}
 <div class="empty-state">
   <i class="fas fa-box-open fa-3x"></i>
-  <h2>No products yet</h2>
-  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold">Add First Product</a>
+  <h2>لا توجد منتجات بعد</h2>
+  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold">أضف أول منتج</a>
 </div>
 {% endif %}
 

@@ -1,8 +1,7 @@
 /* ─────────────────────────────────────────────
-   MODY STORE — MAIN JAVASCRIPT
+   MODY STORE — الجافاسكريبت الرئيسي (عربي)
    ───────────────────────────────────────────── */
 
-// ── CART BADGE ──
 function updateCartBadge(count) {
   const badge = document.getElementById('cart-badge');
   if (badge) {
@@ -12,7 +11,6 @@ function updateCartBadge(count) {
   }
 }
 
-// ── TOAST ──
 function showToast(message, type = 'success') {
   const container = document.getElementById('toast-container');
   if (!container) return;
@@ -28,7 +26,6 @@ function showToast(message, type = 'success') {
   }, 3000);
 }
 
-// ── MODAL ──
 function openModal(id) {
   const modal = document.getElementById(id);
   if (modal) modal.classList.remove('hidden');
@@ -43,7 +40,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ── QUICK ADD (no size/color selection needed) ──
 function quickAdd(productId, name) {
   fetch('/cart/add', {
     method: 'POST',
@@ -58,25 +54,23 @@ function quickAdd(productId, name) {
       }
       if (d.success) {
         updateCartBadge(d.cart_count);
-        showToast(`${name} added to cart!`, 'success');
+        showToast(`تمت إضافة "${name}" إلى السلة!`, 'success');
       } else {
-        showToast(d.error || 'Could not add item', 'error');
+        showToast(d.error || 'تعذّرت إضافة المنتج', 'error');
       }
     })
-    .catch(() => showToast('Network error. Please try again.', 'error'));
+    .catch(() => showToast('خطأ في الاتصال. حاول مرة أخرى.', 'error'));
 }
 
-// ── SLIDER ──
 function slideLeft(trackId) {
-  const track = document.getElementById(trackId);
-  if (track) track.scrollBy({ left: -900, behavior: 'smooth' });
-}
-function slideRight(trackId) {
   const track = document.getElementById(trackId);
   if (track) track.scrollBy({ left: 900, behavior: 'smooth' });
 }
+function slideRight(trackId) {
+  const track = document.getElementById(trackId);
+  if (track) track.scrollBy({ left: -900, behavior: 'smooth' });
+}
 
-// ── PASSWORD TOGGLE ──
 function togglePassword(fieldId, btn) {
   const field = document.getElementById(fieldId);
   if (!field) return;
@@ -89,63 +83,19 @@ function togglePassword(fieldId, btn) {
   }
 }
 
-// ── AUTO DISMISS FLASH ──
 document.addEventListener('DOMContentLoaded', () => {
   const flashes = document.querySelectorAll('.flash');
   flashes.forEach((flash, i) => {
     setTimeout(() => {
       flash.style.opacity = '0';
-      flash.style.transform = 'translateX(100%)';
+      flash.style.transform = 'translateX(-100%)';
       flash.style.transition = '0.4s ease';
       setTimeout(() => flash.remove(), 400);
     }, 4000 + i * 500);
   });
 });
 
-// ── LAZY LOAD ──
 if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const img = entry.target;
-        if (img.dataset.src) {
-          img.src = img.dataset.src;
-          img.removeAttribute('data-src');
-        }
-        obs.unobserve(img);
-      }
-    });
-  });
-  document.querySelectorAll('img[data-src]').forEach(img => io.observe(img));
-}
-
-// ── SMOOTH SCROLL ──
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    const target = document.querySelector(a.getAttribute('href'));
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
-  });
-});
-
-// ── HEADER SCROLL ──
-let lastScroll = 0;
-window.addEventListener('scroll', () => {
-  const header = document.querySelector('.site-header');
-  if (!header) return;
-  const current = window.scrollY;
-  if (current > 200 && current > lastScroll) {
-    header.style.transform = 'translateY(-100%)';
-  } else {
-    header.style.transform = 'translateY(0)';
-  }
-  lastScroll = current;
-});
-
-// ── CARD ANIMATIONS ──
-document.addEventListener('DOMContentLoaded', () => {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -154,20 +104,24 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }, { threshold: 0.1 });
-
   document.querySelectorAll('.product-card, .stat-card, .review-card').forEach(el => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(20px)';
     el.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
     observer.observe(el);
   });
-});
-
-// ── SEARCH AUTOCOMPLETE HINT ──
-const searchInput = document.querySelector('.search-form input');
-if (searchInput) {
-  let timer;
-  searchInput.addEventListener('input', () => {
-    clearTimeout(timer);
-  });
 }
+
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const current = window.scrollY;
+  if (current > 200 && current > lastScroll) {
+    header.style.transform = 'translateY(-100%)';
+    header.style.transition = 'transform 0.3s ease';
+  } else {
+    header.style.transform = 'translateY(0)';
+  }
+  lastScroll = current;
+});

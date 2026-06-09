@@ -1,30 +1,30 @@
 {% extends 'base.html' %}
-{% block title %}Shopping Cart — ModY Store{% endblock %}
+{% block title %}سلة التسوق — متجر ModY{% endblock %}
 {% block content %}
 <div class="page-container">
-  <h1 class="page-title">Shopping Cart</h1>
+  <h1 class="page-title">سلة التسوق</h1>
 
   {% if cart_items %}
   <div class="cart-layout">
     <div class="cart-items">
       {% for item in cart_items %}
-      <div class="cart-item" id="cart-item-{{ item.key|replace('/','_') }}">
+      <div class="cart-item" id="cart-item-{{ loop.index }}">
         <img src="{{ url_for('static', filename='uploads/' + item.image) }}"
              alt="{{ item.name }}"
              onerror="this.src='{{ url_for('static', filename='img/placeholder.png') }}'">
         <div class="cart-item-info">
           <h3><a href="{{ url_for('product_detail', product_id=item.product_id) }}">{{ item.name }}</a></h3>
-          {% if item.color %}<p><i class="fas fa-circle"></i> Color: {{ item.color }}</p>{% endif %}
-          {% if item.size %}<p><i class="fas fa-ruler"></i> Size: {{ item.size }}</p>{% endif %}
-          <p class="cart-item-price">EGP {{ item.price|int }}</p>
+          {% if item.color %}<p><i class="fas fa-circle"></i> اللون: {{ item.color }}</p>{% endif %}
+          {% if item.size %}<p><i class="fas fa-ruler"></i> المقاس: {{ item.size }}</p>{% endif %}
+          <p class="cart-item-price">{{ item.price|int }} ج.م</p>
         </div>
         <div class="cart-item-actions">
           <div class="qty-control">
             <button onclick="updateCartItem('{{ item.key }}', {{ item.quantity - 1 }})"><i class="fas fa-minus"></i></button>
-            <span class="qty-display" id="qty-{{ loop.index }}">{{ item.quantity }}</span>
+            <span class="qty-display">{{ item.quantity }}</span>
             <button onclick="updateCartItem('{{ item.key }}', {{ item.quantity + 1 }})"><i class="fas fa-plus"></i></button>
           </div>
-          <p class="cart-item-subtotal">EGP <span id="sub-{{ loop.index }}">{{ (item.price * item.quantity)|int }}</span></p>
+          <p class="cart-item-subtotal">{{ (item.price * item.quantity)|int }} ج.م</p>
           <button class="cart-remove-btn" onclick="removeCartItem('{{ item.key }}')"><i class="fas fa-trash"></i></button>
         </div>
       </div>
@@ -32,36 +32,36 @@
     </div>
 
     <div class="cart-summary">
-      <h2>Order Summary</h2>
+      <h2>ملخص الطلب</h2>
       <div class="summary-row">
-        <span>Subtotal</span>
-        <span id="cart-total-display">EGP {{ total|int }}</span>
+        <span>المجموع الجزئي</span>
+        <span>{{ total|int }} ج.م</span>
       </div>
       <div class="summary-row">
-        <span>Delivery</span>
-        <span>Via WhatsApp</span>
+        <span>التوصيل</span>
+        <span>عبر واتساب</span>
       </div>
       <hr>
       <div class="summary-row summary-total">
-        <strong>Total</strong>
-        <strong id="cart-grand-total">EGP {{ total|int }}</strong>
+        <strong>الإجمالي</strong>
+        <strong>{{ total|int }} ج.م</strong>
       </div>
 
       {% if current_user.is_authenticated %}
       <form method="POST" action="{{ url_for('checkout_whatsapp') }}" id="checkout-form">
         <button type="submit" class="btn btn-gold btn-lg w-full checkout-btn">
-          <i class="fab fa-whatsapp"></i> Checkout via WhatsApp
+          <i class="fab fa-whatsapp"></i> إتمام الطلب عبر واتساب
         </button>
       </form>
       {% else %}
-      <a href="{{ url_for('login') }}" class="btn btn-gold btn-lg w-full">Login to Checkout</a>
+      <a href="{{ url_for('login') }}" class="btn btn-gold btn-lg w-full">سجّل الدخول لإتمام الطلب</a>
       {% endif %}
 
-      <a href="{{ url_for('index') }}" class="btn btn-outline w-full mt-sm">Continue Shopping</a>
+      <a href="{{ url_for('index') }}" class="btn btn-outline w-full mt-sm">مواصلة التسوق</a>
 
       <div class="whatsapp-note">
         <i class="fab fa-whatsapp"></i>
-        Your order details will be sent directly to our WhatsApp. We'll confirm and arrange delivery with you.
+        سيُرسل تفاصيل طلبك مباشرة إلى واتساب. سنتواصل معك لتأكيد الطلب وترتيب التوصيل.
       </div>
     </div>
   </div>
@@ -69,9 +69,9 @@
   {% else %}
   <div class="empty-state">
     <i class="fas fa-shopping-bag fa-4x"></i>
-    <h2>Your cart is empty</h2>
-    <p>Explore our latest collections and add items to your cart.</p>
-    <a href="{{ url_for('index') }}" class="btn btn-gold">Start Shopping</a>
+    <h2>سلتك فارغة</h2>
+    <p>اكتشف تشكيلاتنا الرائعة وابدأ التسوق.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-gold">ابدأ التسوق</a>
   </div>
   {% endif %}
 </div>
@@ -83,18 +83,11 @@ function updateCartItem(key, newQty) {
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify({key, quantity: newQty})
   }).then(r => r.json()).then(d => {
-    if (d.success) {
-      updateCartBadge(d.cart_count);
-      if (newQty <= 0) {
-        location.reload();
-      } else {
-        location.reload();
-      }
-    }
+    if (d.success) { location.reload(); }
   });
 }
 function removeCartItem(key) {
-  if (!confirm('Remove this item from your cart?')) return;
+  if (!confirm('هل تريد حذف هذا المنتج من السلة؟')) return;
   fetch('/cart/remove', {
     method: 'POST',
     headers: {'Content-Type':'application/json'},

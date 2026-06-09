@@ -1,9 +1,9 @@
 {% extends 'admin/base.html' %}
-{% block title %}{% if product %}Edit Product{% else %}New Product{% endif %} — ModY Admin{% endblock %}
+{% block title %}{% if product %}تعديل المنتج{% else %}منتج جديد{% endif %} — لوحة تحكم ModY{% endblock %}
 {% block content %}
 <div class="admin-page-header">
-  <h1>{% if product %}Edit: {{ product.name }}{% else %}New Product{% endif %}</h1>
-  <a href="{{ url_for('admin_products') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+  <h1>{% if product %}تعديل: {{ product.name }}{% else %}إضافة منتج جديد{% endif %}</h1>
+  <a href="{{ url_for('admin_products') }}" class="btn btn-outline"><i class="fas fa-arrow-right"></i> رجوع</a>
 </div>
 
 <form method="POST"
@@ -12,85 +12,85 @@
       class="admin-form">
 
   <div class="form-two-col">
-    <!-- LEFT -->
+    <!-- العمود الأيمن -->
     <div class="form-col">
       <div class="admin-card">
-        <h3 class="card-section-title">Product Information</h3>
+        <h3 class="card-section-title">معلومات المنتج</h3>
         <div class="form-group">
-          <label>Product Name *</label>
-          <input type="text" name="name" value="{{ product.name if product else '' }}" required placeholder="e.g. Classic Black Hoodie">
+          <label>اسم المنتج *</label>
+          <input type="text" name="name" value="{{ product.name if product else '' }}" required placeholder="مثال: هودي أسود كلاسيكي">
         </div>
         <div class="form-group">
-          <label>Description</label>
-          <textarea name="description" rows="5" placeholder="Describe the product...">{{ product.description if product else '' }}</textarea>
+          <label>الوصف</label>
+          <textarea name="description" rows="5" placeholder="صف المنتج بتفصيل...">{{ product.description if product else '' }}</textarea>
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label>Price (EGP) *</label>
+            <label>السعر (ج.م) *</label>
             <input type="number" name="price" step="0.01" value="{{ product.price if product else '' }}" required>
           </div>
           <div class="form-group">
-            <label>Old Price (EGP)</label>
+            <label>السعر القديم (ج.م)</label>
             <input type="number" name="old_price" step="0.01" value="{{ product.old_price if product and product.old_price else '' }}">
           </div>
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label>Category *</label>
+            <label>الفئة *</label>
             <select name="category" required>
-              <option value="">Select Category</option>
+              <option value="">اختر الفئة</option>
               {% for cat in categories %}
               <option value="{{ cat }}" {% if product and product.category == cat %}selected{% endif %}>{{ cat }}</option>
               {% endfor %}
             </select>
           </div>
           <div class="form-group">
-            <label>Stock Quantity</label>
+            <label>الكمية في المخزون</label>
             <input type="number" name="stock" value="{{ product.stock if product else 0 }}" min="0">
           </div>
         </div>
         <div class="form-group">
-          <label>Sort Order (lower = first)</label>
+          <label>ترتيب الظهور (كلما كان أقل ظهر أولاً)</label>
           <input type="number" name="sort_order" value="{{ product.sort_order if product else 0 }}" min="0">
         </div>
         <div class="form-group">
-          <label>Colors (comma separated)</label>
-          <input type="text" name="colors" value="{{ product.colors|map(attribute='name')|join(', ') if colors else '' }}" placeholder="e.g. Black, White, Red">
+          <label>الألوان المتاحة (مفصولة بفواصل)</label>
+          <input type="text" name="colors" value="{{ product.colors|map(attribute='name')|join(', ') if colors else '' }}" placeholder="مثال: أسود، أبيض، أحمر">
         </div>
         <div class="form-group">
-          <label>Sizes (comma separated)</label>
-          <input type="text" name="sizes" value="{{ product.sizes|map(attribute='name')|join(', ') if sizes else '' }}" placeholder="e.g. XS, S, M, L, XL, XXL">
+          <label>المقاسات المتاحة (مفصولة بفواصل)</label>
+          <input type="text" name="sizes" value="{{ product.sizes|map(attribute='name')|join(', ') if sizes else '' }}" placeholder="مثال: XS، S، M، L، XL، XXL">
         </div>
       </div>
     </div>
 
-    <!-- RIGHT -->
+    <!-- العمود الأيسر -->
     <div class="form-col">
       <div class="admin-card">
-        <h3 class="card-section-title">Status & Visibility</h3>
+        <h3 class="card-section-title">الحالة والإعدادات</h3>
         <div class="checkboxes-grid">
-          <label class="checkbox-label"><input type="checkbox" name="is_visible" {% if not product or product.is_visible %}checked{% endif %}> Visible in Store</label>
-          <label class="checkbox-label"><input type="checkbox" name="status_featured" {% if product and product.status_featured %}checked{% endif %}> Featured Product</label>
-          <label class="checkbox-label"><input type="checkbox" name="status_new" {% if product and product.status_new %}checked{% endif %}> New Arrival</label>
-          <label class="checkbox-label"><input type="checkbox" name="status_bestseller" {% if product and product.status_bestseller %}checked{% endif %}> Best Seller</label>
-          <label class="checkbox-label"><input type="checkbox" name="status_sale" {% if product and product.status_sale %}checked{% endif %}> On Sale</label>
-          <label class="checkbox-label"><input type="checkbox" name="status_coming_soon" {% if product and product.status_coming_soon %}checked{% endif %}> Coming Soon</label>
+          <label class="checkbox-label"><input type="checkbox" name="is_visible" {% if not product or product.is_visible %}checked{% endif %}> ظاهر في المتجر</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_featured" {% if product and product.status_featured %}checked{% endif %}> منتج مميز</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_new" {% if product and product.status_new %}checked{% endif %}> وصل حديثاً</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_bestseller" {% if product and product.status_bestseller %}checked{% endif %}> الأكثر مبيعاً</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_sale" {% if product and product.status_sale %}checked{% endif %}> عليه تخفيض</label>
+          <label class="checkbox-label"><input type="checkbox" name="status_coming_soon" {% if product and product.status_coming_soon %}checked{% endif %}> قريباً</label>
         </div>
       </div>
 
       <div class="admin-card">
-        <h3 class="card-section-title">Product Images</h3>
+        <h3 class="card-section-title">صور المنتج</h3>
         {% if images %}
         <div class="existing-images">
-          <p class="hint">Click ⭐ to set main image. Click 🗑 to delete.</p>
+          <p class="hint">اضغط ⭐ لتعيين الصورة الرئيسية. اضغط 🗑 للحذف.</p>
           <div class="image-grid">
             {% for img in images %}
             <div class="img-item" id="img-{{ img.id }}">
               <img src="{{ url_for('static', filename='uploads/' + img.filename) }}" alt="">
-              {% if img.is_main %}<span class="main-badge">Main</span>{% endif %}
+              {% if img.is_main %}<span class="main-badge">رئيسية</span>{% endif %}
               <div class="img-actions">
-                <button type="button" onclick="setMainImg({{ product.id }}, {{ img.id }})" title="Set as main">⭐</button>
-                <button type="button" onclick="deleteImg({{ product.id }}, {{ img.id }})" title="Delete">🗑</button>
+                <button type="button" onclick="setMainImg({{ product.id }}, {{ img.id }})" title="تعيين رئيسية">⭐</button>
+                <button type="button" onclick="deleteImg({{ product.id }}, {{ img.id }})" title="حذف">🗑</button>
               </div>
               {% if img.color %}<span class="img-color-tag">{{ img.color }}</span>{% endif %}
             </div>
@@ -99,13 +99,13 @@
         </div>
         {% endif %}
         <div class="form-group mt-sm">
-          <label>Upload New Images</label>
+          <label>رفع صور جديدة</label>
           <input type="file" name="images" accept="image/*" multiple id="image-upload">
-          <p class="hint">Max 16MB each. JPEG, PNG, WebP, GIF supported.</p>
+          <p class="hint">الحجم الأقصى 16 ميجا لكل صورة. JPEG، PNG، WebP، GIF.</p>
         </div>
         <div class="form-group">
-          <label>Image Colors (comma separated, matching count)</label>
-          <input type="text" id="image-colors-input" placeholder="e.g. Black, Black, White" oninput="syncImageColors()">
+          <label>ألوان الصور (مفصولة بفواصل، بنفس عدد الصور)</label>
+          <input type="text" id="image-colors-input" placeholder="مثال: أسود، أسود، أبيض" oninput="syncImageColors()">
           <div id="image-color-hidden"></div>
         </div>
         <div id="image-preview" class="image-preview-row"></div>
@@ -114,9 +114,9 @@
   </div>
 
   <div class="form-submit-bar">
-    <a href="{{ url_for('admin_products') }}" class="btn btn-outline">Cancel</a>
+    <a href="{{ url_for('admin_products') }}" class="btn btn-outline">إلغاء</a>
     <button type="submit" class="btn btn-gold btn-lg">
-      <i class="fas fa-save"></i> {% if product %}Save Changes{% else %}Create Product{% endif %}
+      <i class="fas fa-save"></i> {% if product %}حفظ التغييرات{% else %}إنشاء المنتج{% endif %}
     </button>
   </div>
 </form>
@@ -143,9 +143,7 @@ function syncImageColors() {
   container.innerHTML = '';
   colors.forEach(c => {
     const inp = document.createElement('input');
-    inp.type = 'hidden';
-    inp.name = 'image_color';
-    inp.value = c;
+    inp.type = 'hidden'; inp.name = 'image_color'; inp.value = c;
     container.appendChild(inp);
   });
 }
@@ -154,18 +152,16 @@ function setMainImg(productId, imageId) {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify({image_id: imageId})
-  }).then(r => r.json()).then(d => {
-    if (d.success) { location.reload(); }
-  });
+  }).then(r => r.json()).then(d => { if (d.success) location.reload(); });
 }
 function deleteImg(productId, imageId) {
-  if (!confirm('Delete this image?')) return;
+  if (!confirm('هل تريد حذف هذه الصورة؟')) return;
   fetch(`/admin/products/${productId}/delete-image`, {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify({image_id: imageId})
   }).then(r => r.json()).then(d => {
-    if (d.success) { document.getElementById('img-'+imageId).remove(); }
+    if (d.success) document.getElementById('img-'+imageId).remove();
   });
 }
 </script>

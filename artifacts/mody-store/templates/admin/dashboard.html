@@ -1,93 +1,96 @@
 {% extends 'admin/base.html' %}
-{% block title %}Dashboard — ModY Admin{% endblock %}
+{% block title %}الرئيسية — لوحة تحكم ModY{% endblock %}
 {% block content %}
 <div class="admin-page-header">
-  <h1>Dashboard</h1>
-  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold"><i class="fas fa-plus"></i> Add Product</a>
+  <h1>لوحة التحكم</h1>
+  <a href="{{ url_for('admin_product_new') }}" class="btn btn-gold"><i class="fas fa-plus"></i> إضافة منتج</a>
 </div>
 
-<!-- STATS -->
+<!-- الإحصائيات -->
 <div class="stats-grid">
   <div class="stat-card">
     <div class="stat-icon"><i class="fas fa-box"></i></div>
     <div class="stat-info">
       <span class="stat-val">{{ total_products }}</span>
-      <span class="stat-label">Products</span>
+      <span class="stat-label">المنتجات</span>
     </div>
   </div>
   <div class="stat-card">
     <div class="stat-icon"><i class="fas fa-users"></i></div>
     <div class="stat-info">
       <span class="stat-val">{{ total_users }}</span>
-      <span class="stat-label">Users</span>
+      <span class="stat-label">المستخدمون</span>
     </div>
   </div>
   <div class="stat-card">
     <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
     <div class="stat-info">
       <span class="stat-val">{{ total_orders }}</span>
-      <span class="stat-label">Orders</span>
+      <span class="stat-label">الطلبات</span>
     </div>
   </div>
   <div class="stat-card stat-warn">
     <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
     <div class="stat-info">
       <span class="stat-val">{{ out_of_stock }}</span>
-      <span class="stat-label">Out of Stock</span>
+      <span class="stat-label">نفد المخزون</span>
     </div>
   </div>
 </div>
 
 <div class="admin-two-col">
-  <!-- RECENT ORDERS -->
+  <!-- آخر الطلبات -->
   <div class="admin-card">
     <div class="admin-card-header">
-      <h2>Recent Orders</h2>
-      <a href="{{ url_for('admin_orders') }}" class="link-sm">View All</a>
+      <h2>آخر الطلبات</h2>
+      <a href="{{ url_for('admin_orders') }}" class="link-sm">عرض الكل</a>
     </div>
     {% if recent_orders %}
     <table class="admin-table">
-      <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+      <thead><tr><th>#</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead>
       <tbody>
         {% for order in recent_orders %}
         <tr>
           <td>#{{ order.id }}</td>
           <td>{{ order.customer.full_name }}</td>
-          <td>EGP {{ order.total_price|int }}</td>
-          <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
-          <td>{{ order.created_at.strftime('%b %d') }}</td>
+          <td>{{ order.total_price|int }} ج.م</td>
+          <td><span class="status-badge status-{{ order.status }}">{{ {'pending':'قيد الانتظار','confirmed':'مؤكد','shipped':'تم الشحن','delivered':'مُسلَّم','cancelled':'ملغى'}.get(order.status, order.status) }}</span></td>
+          <td>{{ order.created_at.strftime('%d/%m') }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
     {% else %}
-    <p class="empty-msg">No orders yet.</p>
+    <p class="empty-msg">لا توجد طلبات بعد.</p>
     {% endif %}
   </div>
 
-  <!-- RIGHT COLUMN -->
   <div class="admin-col-right">
-    <!-- BEST SELLERS -->
+    <!-- الأكثر مبيعاً -->
     {% if bestselling %}
     <div class="admin-card">
-      <div class="admin-card-header"><h2>Best Selling Products</h2></div>
+      <div class="admin-card-header"><h2>الأكثر مبيعاً</h2></div>
       <ul class="best-sell-list">
         {% for name, qty in bestselling %}
-        <li><span class="best-rank">{{ loop.index }}</span><span class="best-name">{{ name }}</span><span class="best-qty">{{ qty }} sold</span></li>
+        <li>
+          <span class="best-rank">{{ loop.index }}</span>
+          <span class="best-name">{{ name }}</span>
+          <span class="best-qty">{{ qty }} قطعة</span>
+        </li>
         {% endfor %}
       </ul>
     </div>
     {% endif %}
 
-    <!-- LOW STOCK -->
+    <!-- مخزون منخفض -->
     {% if low_stock %}
     <div class="admin-card admin-card-warn">
-      <div class="admin-card-header"><h2><i class="fas fa-exclamation-triangle"></i> Low Stock</h2></div>
+      <div class="admin-card-header"><h2><i class="fas fa-exclamation-triangle"></i> مخزون منخفض</h2></div>
       <ul class="low-stock-list">
         {% for p in low_stock %}
         <li>
           <a href="{{ url_for('admin_product_edit', product_id=p.id) }}">{{ p.name }}</a>
-          <span class="stock-badge">{{ p.stock }} left</span>
+          <span class="stock-badge">{{ p.stock }} متبقي</span>
         </li>
         {% endfor %}
       </ul>

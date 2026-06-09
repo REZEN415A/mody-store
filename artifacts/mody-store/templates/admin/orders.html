@@ -1,15 +1,15 @@
 {% extends 'admin/base.html' %}
-{% block title %}Orders — ModY Admin{% endblock %}
+{% block title %}الطلبات — لوحة تحكم ModY{% endblock %}
 {% block content %}
 <div class="admin-page-header">
-  <h1>Orders <span class="count-badge">{{ orders|length }}</span></h1>
+  <h1>الطلبات <span class="count-badge">{{ orders|length }}</span></h1>
 </div>
 
 {% if orders %}
 <div class="admin-card">
   <table class="admin-table">
     <thead>
-      <tr><th>#</th><th>Customer</th><th>Email</th><th>Products</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+      <tr><th>#</th><th>العميل</th><th>البريد</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th>رسالة</th></tr>
     </thead>
     <tbody>
       {% for order in orders %}
@@ -20,24 +20,24 @@
         <td>
           <ul class="order-items-list">
             {% for item in order.items %}
-            <li>{{ item.product_name }} {% if item.color %}({{ item.color }}){% endif %} {% if item.size %}[{{ item.size }}]{% endif %} × {{ item.quantity }}</li>
+            <li>{{ item.product_name }}{% if item.color %} ({{ item.color }}){% endif %}{% if item.size %} [{{ item.size }}]{% endif %} × {{ item.quantity }}</li>
             {% endfor %}
           </ul>
         </td>
-        <td>EGP {{ order.total_price|int }}</td>
+        <td>{{ order.total_price|int }} ج.م</td>
         <td>
           <form method="POST" action="{{ url_for('admin_order_status', order_id=order.id) }}" class="inline-form">
-            <select name="status" onchange="this.form.submit()" class="status-select status-{{ order.status }}">
-              {% for status in ['pending','confirmed','shipped','delivered','cancelled'] %}
-              <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status|capitalize }}</option>
+            <select name="status" onchange="this.form.submit()" class="status-select">
+              {% for status, label in [('pending','قيد الانتظار'),('confirmed','مؤكد'),('shipped','تم الشحن'),('delivered','مُسلَّم'),('cancelled','ملغى')] %}
+              <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>
           </form>
         </td>
-        <td>{{ order.created_at.strftime('%b %d, %Y') }}</td>
+        <td>{{ order.created_at.strftime('%d/%m/%Y') }}</td>
         <td>
           {% if order.whatsapp_message %}
-          <button class="action-btn" onclick="showOrderMsg({{ loop.index }})" title="View WhatsApp Message"><i class="fab fa-whatsapp"></i></button>
+          <button class="action-btn" onclick="showOrderMsg({{ loop.index }})" title="رسالة واتساب"><i class="fab fa-whatsapp"></i></button>
           <pre id="order-msg-{{ loop.index }}" class="order-msg hidden">{{ order.whatsapp_message }}</pre>
           {% endif %}
         </td>
@@ -47,13 +47,15 @@
   </table>
 </div>
 {% else %}
-<div class="empty-state"><i class="fas fa-shopping-bag fa-3x"></i><h2>No orders yet.</h2></div>
+<div class="empty-state">
+  <i class="fas fa-shopping-bag fa-3x"></i>
+  <h2>لا توجد طلبات بعد.</h2>
+</div>
 {% endif %}
 
 <script>
 function showOrderMsg(idx) {
-  const el = document.getElementById('order-msg-'+idx);
-  el.classList.toggle('hidden');
+  document.getElementById('order-msg-'+idx).classList.toggle('hidden');
 }
 </script>
 {% endblock %}

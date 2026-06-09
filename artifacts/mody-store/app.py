@@ -358,15 +358,15 @@ def register():
         confirm = request.form.get('confirm_password', '')
         errors = []
         if not full_name or len(full_name) < 2:
-            errors.append('Full name must be at least 2 characters.')
+            errors.append('يجب أن يكون الاسم الكامل حرفين على الأقل.')
         if not email or '@' not in email:
-            errors.append('Please enter a valid email address.')
+            errors.append('الرجاء إدخال بريد إلكتروني صحيح.')
         if len(password) < 6:
-            errors.append('Password must be at least 6 characters.')
+            errors.append('يجب أن تكون كلمة المرور 6 أحرف على الأقل.')
         if password != confirm:
-            errors.append('Passwords do not match.')
+            errors.append('كلمتا المرور غير متطابقتين.')
         if User.query.filter_by(email=email).first():
-            errors.append('This email is already registered.')
+            errors.append('هذا البريد الإلكتروني مسجّل مسبقاً.')
         if errors:
             for e in errors:
                 flash(e, 'error')
@@ -376,7 +376,7 @@ def register():
         db.session.add(user)
         db.session.commit()
         login_user(user)
-        flash('Welcome to ModY Store! Your account has been created.', 'success')
+        flash('أهلاً بك في متجر ModY! تم إنشاء حسابك بنجاح.', 'success')
         return redirect(url_for('index'))
     return render_template('register.html', full_name='', email='')
 
@@ -393,9 +393,9 @@ def login():
         if user and user.check_password(password):
             login_user(user, remember=remember)
             next_page = request.args.get('next')
-            flash(f'Welcome back, {user.full_name}!', 'success')
+            flash(f'مرحباً بعودتك، {user.full_name}!', 'success')
             return redirect(next_page or url_for('index'))
-        flash('Invalid email or password.', 'error')
+        flash('البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'error')
     return render_template('login.html')
 
 
@@ -403,7 +403,7 @@ def login():
 @login_required
 def logout():
     logout_user()
-    flash('You have been logged out.', 'info')
+    flash('تم تسجيل الخروج بنجاح.', 'info')
     return redirect(url_for('index'))
 
 
@@ -490,22 +490,22 @@ def cart_remove():
 def checkout_whatsapp():
     cart = get_cart()
     if not cart:
-        flash('Your cart is empty.', 'error')
+        flash('سلة التسوق فارغة.', 'error')
         return redirect(url_for('cart'))
     total = cart_total()
-    lines = [f"🛍️ *New Order from ModY Store*\n"]
-    lines.append(f"👤 *Customer:* {current_user.full_name}")
-    lines.append(f"📧 *Email:* {current_user.email}\n")
-    lines.append("*Order Details:*")
+    lines = [f"🛍️ *طلب جديد من متجر ModY*\n"]
+    lines.append(f"👤 *العميل:* {current_user.full_name}")
+    lines.append(f"📧 *البريد:* {current_user.email}\n")
+    lines.append("*تفاصيل الطلب:*")
     for i, item in enumerate(cart, 1):
         lines.append(f"{i}. {item['name']}")
         if item.get('color'):
-            lines.append(f"   • Color: {item['color']}")
+            lines.append(f"   • اللون: {item['color']}")
         if item.get('size'):
-            lines.append(f"   • Size: {item['size']}")
-        lines.append(f"   • Qty: {item['quantity']} × EGP {item['price']:.0f} = EGP {item['quantity']*item['price']:.0f}")
-    lines.append(f"\n💰 *Total: EGP {total:.0f}*")
-    lines.append("\nThank you for shopping at ModY Store! ✨")
+            lines.append(f"   • المقاس: {item['size']}")
+        lines.append(f"   • الكمية: {item['quantity']} × {item['price']:.0f} ج.م = {item['quantity']*item['price']:.0f} ج.م")
+    lines.append(f"\n💰 *الإجمالي: {total:.0f} ج.م*")
+    lines.append("\nشكراً لتسوقك من متجر ModY! ✨")
     message = '\n'.join(lines)
     order = Order(
         user_id=current_user.id,
@@ -538,7 +538,7 @@ def checkout_whatsapp():
     phone = '201155797789'
     import urllib.parse
     wa_url = f"https://wa.me/{phone}?text={urllib.parse.quote(message)}"
-    flash('Order placed! Redirecting to WhatsApp...', 'success')
+    flash('تم تسجيل طلبك! جارٍ التحويل إلى واتساب...', 'success')
     return render_template('checkout_success.html', wa_url=wa_url, message=message, order=order)
 
 
@@ -553,11 +553,11 @@ def submit_review(product_id):
     rating = request.form.get('rating', type=int)
     comment = request.form.get('comment', '').strip()
     if not rating or rating < 1 or rating > 5:
-        flash('Please select a rating.', 'error')
+        flash('الرجاء اختيار تقييم من 1 إلى 5.', 'error')
         return redirect(url_for('product_detail', product_id=product_id))
     existing = Review.query.filter_by(user_id=current_user.id, product_id=product_id).first()
     if existing:
-        flash('You have already reviewed this product.', 'error')
+        flash('لقد قيّمت هذا المنتج مسبقاً.', 'error')
         return redirect(url_for('product_detail', product_id=product_id))
     purchased_ids = {item.product_id for order in current_user.orders for item in order.items}
     is_verified = product_id in purchased_ids
@@ -570,7 +570,7 @@ def submit_review(product_id):
     )
     db.session.add(review)
     db.session.commit()
-    flash('Thank you for your review!', 'success')
+    flash('شكراً على تقييمك! تم إرساله بنجاح.', 'success')
     return redirect(url_for('product_detail', product_id=product_id))
 
 
@@ -702,7 +702,7 @@ def _save_product(product):
         if first_img:
             first_img.is_main = True
     db.session.commit()
-    flash('Product saved successfully.', 'success')
+    flash('تم حفظ المنتج بنجاح.', 'success')
     return redirect(url_for('admin_products'))
 
 
@@ -717,7 +717,7 @@ def admin_product_delete(product_id):
             os.remove(img_path)
     db.session.delete(product)
     db.session.commit()
-    flash('Product deleted.', 'success')
+    flash('تم حذف المنتج بنجاح.', 'success')
     return redirect(url_for('admin_products'))
 
 
@@ -777,7 +777,7 @@ def admin_order_status(order_id):
     order = Order.query.get_or_404(order_id)
     order.status = request.form.get('status', order.status)
     db.session.commit()
-    flash('Order status updated.', 'success')
+    flash('تم تحديث حالة الطلب بنجاح.', 'success')
     return redirect(url_for('admin_orders'))
 
 
@@ -814,7 +814,7 @@ def admin_review_delete(review_id):
     review = Review.query.get_or_404(review_id)
     db.session.delete(review)
     db.session.commit()
-    flash('Review deleted.', 'success')
+    flash('تم حذف التقييم بنجاح.', 'success')
     return redirect(url_for('admin_reviews'))
 
 
