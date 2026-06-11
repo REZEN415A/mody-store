@@ -42,7 +42,7 @@ button { cursor: pointer; font-family: inherit; }
 ul, ol { list-style: none; }
 
 /* ── TYPOGRAPHY ── */
-.logo-mody { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.6rem; color: var(--black); }
+.logo-mody { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.6rem; color: var(--dold); }
 .logo-store { font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: 1.5rem; color: var(--gold); }
 .gold { color: var(--gold); }
 .green { color: var(--green); }

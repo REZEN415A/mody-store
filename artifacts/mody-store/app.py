@@ -504,8 +504,8 @@ def checkout_whatsapp():
         if item.get('size'):
             lines.append(f"   • المقاس: {item['size']}")
         lines.append(f"   • الكمية: {item['quantity']} × {item['price']:.0f} ج.م = {item['quantity']*item['price']:.0f} ج.م")
-    lines.append(f"\n💰 *الإجمالي: {total:.0f} ج.م*")
-    lines.append("\nشكراً لتسوقك من متجر ModY! ✨")
+   # lines.append(f"\n💰 *الإجمالي: {total:.0f} ج.م*")
+   # lines.append("\nشكراً لتسوقك من متجر ModY! ✨")
     message = '\n'.join(lines)
     order = Order(
         user_id=current_user.id,
